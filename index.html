@@ -381,4 +381,337 @@
         lokasi: document.getElementById('masukLokasi').value,
         jenis: document.getElementById('masukJenis').value,
         beratAwal: parseFloat(document.getElementById('masukBerat').value),
-        catatan: document.getElementById('masukCatatan
+        catatan: document.getElementById('masukCatatan').value,
+        beratSudahDiproses: 0
+      };
+      db.masuk.unshift(newEntry);
+      e.target.reset();
+      saveDB();
+      alert('✅ Barang masuk berhasil dicatat!');
+    });
+
+    // ==========================================
+    // HANDLER FORM 2: BARANG JADI (BALLPRESS)
+    // ==========================================
+    function autoFillFromMasuk() {
+      const refId = document.getElementById('jadiRefMasuk').value;
+      if (!refId) return;
+      const itemMasuk = db.masuk.find(m => m.id === refId);
+      if (itemMasuk) {
+        // Otomatis sarankan pemilik stok berdasarkan jenis plastik
+        for (const [pemilik, data] of Object.entries(ATURAN_STOK)) {
+          if (data.items.includes(itemMasuk.jenis)) {
+            document.getElementById('jadiPemilikStok').value = pemilik;
+            filterJenisByPemilik();
+            document.getElementById('jadiJenis').value = itemMasuk.jenis;
+            break;
+          }
+        }
+      }
+    }
+
+    document.getElementById('formJadi').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const refId = document.getElementById('jadiRefMasuk').value;
+      const beratJadi = parseFloat(document.getElementById('jadiBerat').value);
+      let beratAwalRef = null;
+      let infoAsal = "Input Manual";
+
+      if (refId) {
+        const itemMasuk = db.masuk.find(m => m.id === refId);
+        if (itemMasuk) {
+          beratAwalRef = itemMasuk.beratAwal;
+          itemMasuk.beratSudahDiproses += beratJadi;
+          infoAsal = `${itemMasuk.supir} (${itemMasuk.lokasi})`;
+        }
+      }
+
+      const newJadi = {
+        id: 'JD-' + Date.now(),
+        timestamp: new Date().toISOString(),
+        tanggalStr: new Date().toLocaleDateString('id-ID'),
+        refId: refId || null,
+        infoAsal: infoAsal,
+        pekerja: document.getElementById('jadiPekerja').value,
+        pemilikStok: document.getElementById('jadiPemilikStok').value,
+        jenis: document.getElementById('jadiJenis').value,
+        beratAwalRef: beratAwalRef,
+        beratJadi: beratJadi,
+        jumlahBall: parseInt(document.getElementById('jadiBall').value)
+      };
+
+      db.jadi.unshift(newJadi);
+      e.target.reset();
+      filterJenisByPemilik();
+      saveDB();
+      alert('✅ Hasil ballpress berhasil masuk ke stok!');
+    });
+
+    // ==========================================
+    // HANDLER FORM 3: BARANG KELUAR
+    // ==========================================
+    document.getElementById('formKeluar').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newKeluar = {
+        id: 'KLR-' + Date.now(),
+        timestamp: new Date().toISOString(),
+        tanggalStr: new Date().toLocaleDateString('id-ID'),
+        pemuat: document.getElementById('keluarPemuat').value,
+        pemilikStok: document.getElementById('keluarPemilikStok').value,
+        jenis: document.getElementById('keluarJenis').value,
+        beratKeluar: parseFloat(document.getElementById('keluarBerat').value),
+        jumlahBall: parseInt(document.getElementById('keluarBall').value),
+        tujuan: document.getElementById('keluarTujuan').value
+      };
+
+      db.keluar.unshift(newKeluar);
+      e.target.reset();
+      saveDB();
+      alert('🚛 Barang keluar berhasil dicatat & stok telah dikurangi!');
+    });
+
+    // ==========================================
+    // RENDER & LOGIKA PERHITUNGAN STOK
+    // ==========================================
+    function renderAll() {
+      const todayStr = new Date().toLocaleDateString('id-ID');
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      // 1. Hitung Saldo Stok Per Pemilik (Total Jadi - Total Keluar)
+      const stokSaldo = { "Aditya": 0, "Martin": 0, "Mama Rita": 0, "Stok PP": 0 };
+      db.jadi.forEach(item => { if (stokSaldo[item.pemilikStok] !== undefined) stokSaldo[item.pemilikStok] += item.beratJadi; });
+      db.keluar.forEach(item => { if (stokSaldo[item.pemilikStok] !== undefined) stokSaldo[item.pemilikStok] -= item.beratKeluar; });
+
+      // Render Kartu Stok & Peringatan
+      const stockContainer = document.getElementById('stockCardsContainer');
+      const alertContainer = document.getElementById('alertContainer');
+      stockContainer.innerHTML = '';
+      alertContainer.innerHTML = '';
+
+      for (const [pemilik, saldo] of Object.entries(stokSaldo)) {
+        const aturan = ATURAN_STOK[pemilik];
+        const tonase = (saldo / 1000).toFixed(2);
+        let statusBadge = `<span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">Aman</span>`;
+        let borderClass = "border-gray-200";
+        let progressHTML = "";
+
+        if (aturan.limit) {
+          const persen = Math.min(100, Math.round((saldo / aturan.limit) * 100));
+          let barColor = "bg-blue-600";
+
+          if (saldo >= aturan.limit) {
+            barColor = "bg-red-600";
+            borderClass = "border-red-500 ring-2 ring-red-200";
+            statusBadge = `<span class="text-xs bg-red-600 text-white font-bold px-2 py-0.5 rounded animate-pulse">WAJIB KIRIM!</span>`;
+            alertContainer.innerHTML += `
+              <div class="bg-red-600 text-white px-4 py-2.5 rounded-lg shadow flex items-center justify-between text-sm font-bold">
+                <span>🚨 BATAS TERCAPAI: Stok ${pemilik} sudah mencapai ${saldo.toLocaleString('id-ID')} Kg (${tonase} Ton)! Segera jadwalkan pengiriman.</span>
+              </div>`;
+          } else if (saldo >= aturan.warningThreshold) {
+            barColor = "bg-amber-500";
+            borderClass = "border-amber-400";
+            statusBadge = `<span class="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded">Hampir Penuh</span>`;
+            alertContainer.innerHTML += `
+              <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-900 px-4 py-2 rounded text-xs font-semibold">
+                ⚠️ PERINGATAN: Stok ${pemilik} sudah ${saldo.toLocaleString('id-ID')} Kg (mendekati batas ${(aturan.limit/1000)} Ton). Siapkan armada pengiriman.
+              </div>`;
+          }
+
+          progressHTML = `
+            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+              <div class="${barColor} h-2 rounded-full" style="width: ${persen}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-gray-500 mt-1">
+              <span>${persen}% terisi</span>
+              <span>Target: ${(aturan.limit/1000)} Ton</span>
+            </div>`;
+        } else {
+          progressHTML = `<p class="text-[11px] text-gray-400 mt-2">Akumulasi bebas (tanpa batas tonase)</p>`;
+        }
+
+        stockContainer.innerHTML += `
+          <div class="bg-white p-3.5 rounded-xl shadow-sm border ${borderClass}">
+            <div class="flex justify-between items-start">
+              <h4 class="font-bold text-sm text-gray-800">${pemilik}</h4>
+              ${statusBadge}
+            </div>
+            <p class="text-2xl font-extrabold text-gray-900 mt-1">${saldo.toLocaleString('id-ID')} <span class="text-xs font-normal text-gray-500">Kg</span></p>
+            <p class="text-xs font-semibold text-blue-700">(${tonase} Ton)</p>
+            ${progressHTML}
+          </div>`;
+      }
+
+      // 2. Render Tabel Barang Masuk Hari Ini & Dropdown Referensi di Tab 2
+      const masukHariIni = db.masuk.filter(m => m.tanggalStr === todayStr);
+      const tbodyMasuk = document.getElementById('tabelMasukBody');
+      const selectRefMasuk = document.getElementById('jadiRefMasuk');
+      tbodyMasuk.innerHTML = '';
+      selectRefMasuk.innerHTML = '<option value="">-- Pilih Barang Masuk yang Dikerjakan (atau Input Manual) --</option>';
+      
+      let totalBeratMasuk = 0;
+
+      masukHariIni.forEach(m => {
+        totalBeratMasuk += m.beratAwal;
+        const sisaBelumProses = m.beratAwal - m.beratSudahDiproses;
+        let statusHTML = '';
+
+        if (m.beratSudahDiproses === 0) {
+          statusHTML = `<span class="bg-red-100 text-red-700 text-xs font-semibold px-2 py-0.5 rounded">Belum Dikerjakan</span>`;
+        } else if (sisaBelumProses > 0) {
+          statusHTML = `<span class="bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded">Kurang ${sisaBelumProses.toFixed(1)} Kg</span>`;
+        } else {
+          statusHTML = `<span class="bg-green-100 text-green-700 text-xs font-semibold px-2 py-0.5 rounded">Selesai</span>`;
+        }
+
+        tbodyMasuk.innerHTML += `
+          <tr class="hover:bg-gray-50">
+            <td class="p-2.5 text-xs text-gray-500">${m.jamStr}</td>
+            <td class="p-2.5"><div class="font-semibold">${m.supir}</div><div class="text-xs text-gray-500">Checker: ${m.checker}</div></td>
+            <td class="p-2.5 text-xs">${m.lokasi}</td>
+            <td class="p-2.5 font-bold text-blue-700">${m.jenis}</td>
+            <td class="p-2.5 font-semibold">${m.beratAwal} Kg</td>
+            <td class="p-2.5">${statusHTML}</td>
+          </tr>`;
+      });
+
+      // Masukkan semua barang masuk yang belum selesai ke dropdown Tab 2
+      db.masuk.forEach(m => {
+        const sisa = m.beratAwal - m.beratSudahDiproses;
+        if (sisa > 0 || m.tanggalStr === todayStr) {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.innerText = `[${m.tanggalStr}] ${m.jenis} - ${m.beratAwal} Kg (Supir: ${m.supir} | Sisa: ${sisa.toFixed(1)} Kg)`;
+          selectRefMasuk.appendChild(opt);
+        }
+      });
+
+      document.getElementById('totalMasukHariIni').innerText = `Total: ${totalBeratMasuk.toLocaleString('id-ID')} Kg`;
+
+      // 3. Render Tabel Barang Jadi Hari Ini & Detail Selisih Timbangan
+      const jadiHariIni = db.jadi.filter(j => j.tanggalStr === todayStr);
+      const tbodyJadi = document.getElementById('tabelJadiBody');
+      tbodyJadi.innerHTML = '';
+      let totalBeratJadi = 0;
+
+      jadiHariIni.forEach(j => {
+        totalBeratJadi += j.beratJadi;
+        let timbanganCompare = `${j.beratJadi} Kg`;
+        let detailSelisihHTML = `<span class="text-xs text-gray-500">Input langsung (tanpa timbangan awal)</span>`;
+
+        if (j.beratAwalRef !== null) {
+          const selisih = j.beratJadi - j.beratAwalRef;
+          const persenSusut = ((Math.abs(selisih) / j.beratAwalRef) * 100).toFixed(1);
+          timbanganCompare = `<span class="text-gray-500">${j.beratAwalRef} Kg</span> $\rightarrow$ <strong class="text-emerald-700">${j.beratJadi} Kg</strong>`;
+
+          if (selisih < 0) {
+            detailSelisihHTML = `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded">Kurang / Susut ${Math.abs(selisih).toFixed(1)} Kg (${persenSusut}%)</span><div class="text-[11px] text-gray-500 mt-0.5">Asal: ${j.infoAsal}</div>`;
+          } else if (selisih > 0) {
+            detailSelisihHTML = `<span class="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-0.5 rounded">Lebih +${selisih.toFixed(1)} Kg</span>`;
+          } else {
+            detailSelisihHTML = `<span class="bg-green-100 text-green-800 text-xs font-bold px-2 py-0.5 rounded">Pas (0 Kg)</span>`;
+          }
+        }
+
+        tbodyJadi.innerHTML += `
+          <tr class="hover:bg-gray-50">
+            <td class="p-2.5 font-semibold">${j.pekerja}</td>
+            <td class="p-2.5"><span class="bg-gray-100 font-bold text-xs px-2 py-1 rounded">${j.pemilikStok}</span></td>
+            <td class="p-2.5"><span class="font-bold text-emerald-700">${j.jenis}</span> <span class="text-xs text-gray-500">(${j.jumlahBall} Ball)</span></td>
+            <td class="p-2.5 text-xs">${timbanganCompare}</td>
+            <td class="p-2.5">${detailSelisihHTML}</td>
+          </tr>`;
+      });
+
+      document.getElementById('totalJadiHariIni').innerText = `Total Jadi: ${totalBeratJadi.toLocaleString('id-ID')} Kg`;
+
+      // 4. Render Tabel Barang Keluar Minggu Ini
+      const keluarMingguIni = db.keluar.filter(k => new Date(k.timestamp) >= sevenDaysAgo);
+      const tbodyKeluar = document.getElementById('tabelKeluarBody');
+      tbodyKeluar.innerHTML = '';
+      let totalBeratKeluar = 0;
+
+      keluarMingguIni.forEach(k => {
+        totalBeratKeluar += k.beratKeluar;
+        tbodyKeluar.innerHTML += `
+          <tr class="hover:bg-gray-50">
+            <td class="p-2.5 text-xs text-gray-600">${k.tanggalStr}</td>
+            <td class="p-2.5 font-semibold">${k.pemuat}</td>
+            <td class="p-2.5"><span class="bg-orange-100 text-orange-800 font-bold text-xs px-2 py-0.5 rounded">${k.pemilikStok}</span></td>
+            <td class="p-2.5 font-bold">${k.jenis} <span class="text-xs font-normal text-gray-500">(${k.jumlahBall} Ball)</span></td>
+            <td class="p-2.5 font-bold text-red-600">-${k.beratKeluar} Kg</td>
+            <td class="p-2.5 text-xs">${k.tujuan}</td>
+          </tr>`;
+      });
+
+      document.getElementById('totalKeluarMingguIni').innerText = `Total Keluar: ${totalBeratKeluar.toLocaleString('id-ID')} Kg`;
+    }
+
+    // ==========================================
+    // FITUR TAMBAHAN: SALIN WA & EXPORT CSV
+    // ==========================================
+    function copyWhatsAppReport() {
+      const todayStr = new Date().toLocaleDateString('id-ID');
+      let text = `*LAPORAN HARIAN GUDANG PLASTIK (${todayStr})*\n\n`;
+      
+      text += `*1. POSISI STOK SAAT INI:*\n`;
+      const stokSaldo = { "Aditya": 0, "Martin": 0, "Mama Rita": 0, "Stok PP": 0 };
+      db.jadi.forEach(i => stokSaldo[i.pemilikStok] += i.beratJadi);
+      db.keluar.forEach(i => stokSaldo[i.pemilikStok] -= i.beratKeluar);
+
+      for (const [p, s] of Object.entries(stokSaldo)) {
+        const limit = ATURAN_STOK[p].limit;
+        const status = limit && s >= limit ? "🚨 *(WAJIB KIRIM!)*" : "";
+        text += `- ${p}: *${s.toLocaleString('id-ID')} Kg* (${(s/1000).toFixed(2)} Ton) ${status}\n`;
+      }
+
+      text += `\n*2. BARANG MASUK HARI INI:*\n`;
+      const masukToday = db.masuk.filter(m => m.tanggalStr === todayStr);
+      if (masukToday.length === 0) text += `- Nihil\n`;
+      masukToday.forEach(m => {
+        text += `- ${m.jenis}: ${m.beratAwal} Kg (Supir: ${m.supir}, Checker: ${m.checker})\n`;
+      });
+
+      text += `\n*3. BARANG JADI HARI INI:*\n`;
+      const jadiToday = db.jadi.filter(j => j.tanggalStr === todayStr);
+      if (jadiToday.length === 0) text += `- Nihil\n`;
+      jadiToday.forEach(j => {
+        const selisih = j.beratAwalRef ? ` [Awal: ${j.beratAwalRef} Kg, Selisih: ${(j.beratJadi - j.beratAwalRef).toFixed(1)} Kg]` : '';
+        text += `- [${j.pemilikStok}] ${j.jenis}: ${j.beratJadi} Kg (${j.jumlahBall} Ball) - Pekerja: ${j.pekerja}${selisih}\n`;
+      });
+
+      navigator.clipboard.writeText(text).then(() => {
+        alert('📋 Laporan berhasil disalin! Silakan Paste (Tempel) langsung ke grup WhatsApp.');
+      });
+    }
+
+    function exportCSV() {
+      let csv = "Kategori,Tanggal,Pihak Terkait,Pemilik Stok,Jenis Plastik,Berat Awal (Kg),Berat Jadi/Keluar (Kg),Jumlah Ball,Keterangan\n";
+      db.masuk.forEach(m => {
+        csv += `Masuk,${m.tanggalStr},${m.supir} (Checker: ${m.checker}),-,${m.jenis},${m.beratAwal},0,0,${m.lokasi}\n`;
+      });
+      db.jadi.forEach(j => {
+        csv += `Jadi,${j.tanggalStr},${j.pekerja},${j.pemilikStok},${j.jenis},${j.beratAwalRef || 0},${j.beratJadi},${j.jumlahBall},${j.infoAsal}\n`;
+      });
+      db.keluar.forEach(k => {
+        csv += `Keluar,${k.tanggalStr},${k.pemuat},${k.pemilikStok},${k.jenis},0,${k.beratKeluar},${k.jumlahBall},${k.tujuan}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Laporan_Gudang_Plastik_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function resetAllData() {
+      if (confirm("Yakin ingin menghapus semua data transaksi di perangkat ini?")) {
+        localStorage.removeItem('gudangPlastikDB');
+        db = { masuk: [], jadi: [], keluar: [] };
+        renderAll();
+      }
+    }
+  </script>
+</body>
+</html>
