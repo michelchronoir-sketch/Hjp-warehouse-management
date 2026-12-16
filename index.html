@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistem Manajemen Gudang Plastik (Supabase)</title>
+  <title>Sistem Manajemen Gudang Plastik</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f3f4f6; }
@@ -12,6 +12,7 @@
 </head>
 <body class="text-gray-800 pb-20">
 
+  <!-- Header -->
   <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap gap-2 justify-between items-center">
       <div>
@@ -23,14 +24,14 @@
         </div>
       </div>
       <div class="flex gap-2">
-        <button onclick="loadFromSupabase()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
+        <button type="button" onclick="loadFromSupabase()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
           🔄 Refresh Data
         </button>
-        <button onclick="copyWhatsAppReport()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
+        <button type="button" onclick="copyWhatsAppReport()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
           📲 Salin WA
         </button>
-        <button onclick="exportCSV()" class="bg-blue-900 hover:bg-blue-950 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
-          📥 CSV
+        <button type="button" onclick="exportCSV()" class="bg-blue-900 hover:bg-blue-950 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
+          📥 Export Excel
         </button>
       </div>
     </div>
@@ -51,45 +52,45 @@
 
     <!-- NAVIGASI TAB UTAMA -->
     <nav class="bg-white rounded-xl shadow-sm flex border-b overflow-x-auto">
-      <button onclick="switchTab('masuk')" id="tab-masuk" class="flex-1 py-3 px-4 text-sm text-center tab-active whitespace-nowrap">
+      <button type="button" onclick="switchTab('masuk')" id="tab-masuk" class="flex-1 py-3 px-4 text-sm text-center tab-active whitespace-nowrap">
         1. Barang Masuk Hari Ini
       </button>
-      <button onclick="switchTab('jadi')" id="tab-jadi" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('jadi')" id="tab-jadi" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
         2. Barang Jadi (Ballpress)
       </button>
-      <button onclick="switchTab('keluar')" id="tab-keluar" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
+      <button type="button" onclick="switchTab('keluar')" id="tab-keluar" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
         3. Barang Keluar Minggu Ini
       </button>
     </nav>
 
-    <!-- TAB 1: BARANG MASUK -->
+    <!-- TAB 1: BARANG MASUK HARI INI (CHECKER) -->
     <section id="section-masuk" class="space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-blue-800 mb-3">🚚 Input Barang Masuk (Supir & Checker)</h3>
         <form id="formMasuk" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Supir</label>
-            <input type="text" id="masukSupir" required placeholder="Contoh: Pak Budi" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="masukSupir" required placeholder="Contoh: Pak Budi" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Checker</label>
-            <input type="text" id="masukChecker" required placeholder="Contoh: Andi" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="masukChecker" required placeholder="Contoh: Andi" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Lokasi / Asal Pengambilan</label>
-            <input type="text" id="masukLokasi" required placeholder="Contoh: Lapak Cikarang" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="masukLokasi" required placeholder="Contoh: Lapak Cikarang" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Plastik</label>
-            <select id="masukJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-blue-500 jenis-plastik-select"></select>
+            <select id="masukJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none jenis-plastik-select"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Berat Timbangan Awal (Kg)</label>
-            <input type="number" step="0.1" id="masukBerat" required placeholder="Contoh: 450" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="number" step="0.1" id="masukBerat" required placeholder="Contoh: 450" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan Tambahan (Opsional)</label>
-            <input type="text" id="masukCatatan" placeholder="Contoh: Kondisi agak basah / campur" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="masukCatatan" placeholder="Contoh: Kondisi agak basah / campur" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
           </div>
           <div class="md:col-span-2 pt-1">
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow transition">
@@ -122,26 +123,26 @@
       </div>
     </section>
 
-    <!-- TAB 2: BARANG JADI -->
+    <!-- TAB 2: BARANG JADI HARI INI (ANAK GUDANG) -->
     <section id="section-jadi" class="space-y-4 hidden">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-emerald-800 mb-1">⚙️ Input Barang Jadi / Ballpress (Anak Gudang)</h3>
-        <p class="text-xs text-gray-500 mb-3">Pilih batch barang masuk agar sistem otomatis menghitung selisih timbangan & mengecek barang yang kurang.</p>
+        <p class="text-xs text-gray-500 mb-3">Pilih batch barang masuk agar sistem otomatis menghitung selisih/penyusutan timbangan & mengecek barang yang kurang.</p>
 
         <form id="formJadi" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
-            <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Referensi Barang Masuk</label>
-            <select id="jadiRefMasuk" onchange="autoFillFromMasuk()" class="w-full border rounded-lg p-2.5 text-sm bg-yellow-50 border-yellow-300 outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Referensi Barang Masuk (Untuk Cek Selisih Timbangan)</label>
+            <select id="jadiRefMasuk" onchange="autoFillFromMasuk()" class="w-full border rounded-lg p-2.5 text-sm bg-yellow-50 border-yellow-300 focus:ring-2 focus:ring-emerald-500 outline-none">
               <option value="">-- Pilih Barang Masuk yang Dikerjakan (atau Input Manual) --</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Pekerja / Anak Gudang</label>
-            <input type="text" id="jadiPekerja" required placeholder="Contoh: Rian & Dedi" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+            <input type="text" id="jadiPekerja" required placeholder="Contoh: Rian & Dedi" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Masukkan ke Stok Siapa?</label>
-            <select id="jadiPemilikStok" required onchange="filterJenisByPemilik()" class="w-full border rounded-lg p-2.5 text-sm bg-white font-semibold outline-none focus:ring-2 focus:ring-emerald-500">
+            <select id="jadiPemilikStok" required onchange="filterJenisByPemilik()" class="w-full border rounded-lg p-2.5 text-sm bg-white font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
               <option value="Aditya">1. Stok Aditya (Target Kirim: 7 Ton)</option>
               <option value="Martin">2. Stok Martin (Target Kirim: 2 Ton)</option>
               <option value="Mama Rita">3. Stok Mama Rita / MRT (Target Kirim: 2 Ton)</option>
@@ -150,16 +151,16 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Plastik Jadi</label>
-            <select id="jadiJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-emerald-500 jenis-plastik-select"></select>
+            <select id="jadiJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-semibold text-gray-600 mb-1">Berat Jadi (Kg)</label>
-              <input type="number" step="0.1" id="jadiBerat" required placeholder="Kg" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+              <input type="number" step="0.1" id="jadiBerat" required placeholder="Kg" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Ball</label>
-              <input type="number" id="jadiBall" required placeholder="Contoh: 5" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+              <input type="number" id="jadiBall" required placeholder="Contoh: 5" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
           </div>
           <div class="md:col-span-2 pt-1">
@@ -192,18 +193,18 @@
       </div>
     </section>
 
-    <!-- TAB 3: BARANG KELUAR -->
+    <!-- TAB 3: BARANG KELUAR MINGGU INI (PEMUAT) -->
     <section id="section-keluar" class="space-y-4 hidden">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-orange-800 mb-3">🚛 Input Barang Keluar / Muat (Pemuat & Anak Gudang)</h3>
         <form id="formKeluar" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Pemuat / Koordinator</label>
-            <input type="text" id="keluarPemuat" required placeholder="Contoh: Tim Muat / Agus" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+            <input type="text" id="keluarPemuat" required placeholder="Contoh: Tim Muat / Agus" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Stok Milik Siapa yang Dimuat?</label>
-            <select id="keluarPemilikStok" required class="w-full border rounded-lg p-2.5 text-sm bg-white font-semibold outline-none focus:ring-2 focus:ring-orange-500">
+            <select id="keluarPemilikStok" required class="w-full border rounded-lg p-2.5 text-sm bg-white font-semibold focus:ring-2 focus:ring-orange-500 outline-none">
               <option value="Aditya">Stok Aditya</option>
               <option value="Martin">Stok Martin</option>
               <option value="Mama Rita">Stok Mama Rita (MRT)</option>
@@ -212,21 +213,21 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Plastik yang Dimuat</label>
-            <select id="keluarJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white outline-none focus:ring-2 focus:ring-orange-500 jenis-plastik-select"></select>
+            <select id="keluarJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-orange-500 outline-none jenis-plastik-select"></select>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-xs font-semibold text-gray-600 mb-1">Berat Keluar (Kg)</label>
-              <input type="number" step="0.1" id="keluarBerat" required placeholder="Kg" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+              <input type="number" step="0.1" id="keluarBerat" required placeholder="Kg" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-600 mb-1">Jumlah Ball</label>
-              <input type="number" id="keluarBall" required placeholder="Ball" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+              <input type="number" id="keluarBall" required placeholder="Ball" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
             </div>
           </div>
           <div class="md:col-span-2">
             <label class="block text-xs font-semibold text-gray-600 mb-1">Tujuan Pengiriman / Plat Nomor Truk</label>
-            <input type="text" id="keluarTujuan" required placeholder="Contoh: Pabrik Bekasi - B 9123 XYZ" class="w-full border rounded-lg p-2.5 text-sm outline-none focus:ring-2 focus:ring-orange-500">
+            <input type="text" id="keluarTujuan" required placeholder="Contoh: Pabrik Bekasi - B 9123 XYZ" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
           </div>
           <div class="md:col-span-2 pt-1">
             <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-lg shadow transition">
@@ -262,9 +263,6 @@
   </main>
 
   <script>
-    // ==========================================
-    // KONFIGURASI SUPABASE SUDAH TERPASANG
-    // ==========================================
     const SUPABASE_URL = "https://xvwpqqgtrsawadohrwtg.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_yTzSjJUoxTgmJf4GWyzc8w_nr7KmnXG";
     const ROW_ID = "main_gudang";
@@ -303,6 +301,7 @@
 
     function setSyncStatus(text, type = "info") {
       const el = document.getElementById("syncStatus");
+      if (!el) return;
       el.innerText = text;
       el.className = "px-2 py-0.5 rounded " + (
         type === "ok" ? "bg-emerald-700 text-white" :
@@ -320,7 +319,7 @@
             "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
           }
         });
-        if (!res.ok) throw new Error("Gagal mengambil data dari Supabase");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const rows = await res.json();
         if (rows.length > 0 && rows[0].data) {
           db = {
@@ -357,7 +356,7 @@
             updated_at: new Date().toISOString()
           })
         });
-        if (!res.ok) throw new Error("Gagal menyimpan ke Supabase");
+        if (!res.ok) throw new Error("HTTP " + res.status);
         setSyncStatus("Tersimpan di Supabase", "ok");
       } catch (err) {
         console.error(err);
@@ -367,11 +366,12 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initApp() {
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('id-ID', options);
 
       document.querySelectorAll('.jenis-plastik-select').forEach(select => {
+        select.innerHTML = '';
         JENIS_PLASTIK_ALL.forEach(jenis => {
           const opt = document.createElement('option');
           opt.value = jenis;
@@ -381,13 +381,19 @@
       });
 
       filterJenisByPemilik();
+      renderAll();
       loadFromSupabase();
 
-      // Auto-refresh setiap 15 detik agar HP lain melihat update terbaru
       setInterval(() => {
         if (!isSaving) loadFromSupabase();
       }, 15000);
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
 
     function switchTab(tabName) {
       ['masuk', 'jadi', 'keluar'].forEach(t => {
@@ -397,8 +403,4 @@
       });
       document.getElementById(`section-${tabName}`).classList.remove('hidden');
       document.getElementById(`tab-${tabName}`).classList.add('tab-active');
-      document.getElementById(`tab-${tabName}`).classList.remove('text-gray-500');
-    }
-
-    function filterJenisByPemilik() {
-      cons
+      document.ge
