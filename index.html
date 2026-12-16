@@ -14,23 +14,16 @@
 
   <!-- Header -->
   <header class="bg-blue-700 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap gap-2 justify-between items-center">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
       <div>
         <h1 class="text-lg font-bold tracking-wide">📦 Gudang Plastik Control</h1>
-        <div class="flex items-center gap-2 text-xs text-blue-100">
-          <span id="currentDateDisplay"></span>
-          <span>•</span>
-          <span id="syncStatus" class="bg-blue-800 px-2 py-0.5 rounded">Menghubungkan Supabase...</span>
-        </div>
+        <p class="text-xs text-blue-200" id="currentDateDisplay"></p>
       </div>
       <div class="flex gap-2">
-        <button type="button" onclick="loadFromSupabase()" class="bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
-          🔄 Refresh Data
+        <button onclick="copyWhatsAppReport()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
+          📲 Salin Laporan WA
         </button>
-        <button type="button" onclick="copyWhatsAppReport()" class="bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
-          📲 Salin WA
-        </button>
-        <button type="button" onclick="exportCSV()" class="bg-blue-900 hover:bg-blue-950 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
+        <button onclick="exportCSV()" class="bg-blue-900 hover:bg-blue-950 text-white text-xs font-semibold px-3 py-2 rounded-lg shadow transition">
           📥 Export Excel
         </button>
       </div>
@@ -43,27 +36,34 @@
     <section>
       <div class="flex justify-between items-center mb-2">
         <h2 class="text-sm font-bold uppercase tracking-wider text-gray-600">📊 Status Stok & Batas Wajib Kirim</h2>
-        <span class="text-xs text-gray-500">Sinkronisasi Supabase Cloud</span>
+        <span class="text-xs text-gray-500">Otomatis update dari Barang Jadi & Keluar</span>
       </div>
 
+      <!-- Alert Box Dinamis -->
       <div id="alertContainer" class="space-y-2 mb-3"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="stockCardsContainer"></div>
+
+      <!-- Kartu 4 Pemilik Stok -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="stockCardsContainer">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
     </section>
 
     <!-- NAVIGASI TAB UTAMA -->
     <nav class="bg-white rounded-xl shadow-sm flex border-b overflow-x-auto">
-      <button type="button" onclick="switchTab('masuk')" id="tab-masuk" class="flex-1 py-3 px-4 text-sm text-center tab-active whitespace-nowrap">
+      <button onclick="switchTab('masuk')" id="tab-masuk" class="flex-1 py-3 px-4 text-sm text-center tab-active whitespace-nowrap">
         1. Barang Masuk Hari Ini
       </button>
-      <button type="button" onclick="switchTab('jadi')" id="tab-jadi" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
+      <button onclick="switchTab('jadi')" id="tab-jadi" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
         2. Barang Jadi (Ballpress)
       </button>
-      <button type="button" onclick="switchTab('keluar')" id="tab-keluar" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
+      <button onclick="switchTab('keluar')" id="tab-keluar" class="flex-1 py-3 px-4 text-sm text-center text-gray-500 hover:text-gray-800 whitespace-nowrap">
         3. Barang Keluar Minggu Ini
       </button>
     </nav>
 
-    <!-- TAB 1: BARANG MASUK HARI INI (CHECKER) -->
+    <!-- ========================================== -->
+    <!-- TAB 1: BARANG MASUK HARI INI (CHECKER)     -->
+    <!-- ========================================== -->
     <section id="section-masuk" class="space-y-4">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-blue-800 mb-3">🚚 Input Barang Masuk (Supir & Checker)</h3>
@@ -100,6 +100,7 @@
         </form>
       </div>
 
+      <!-- Tabel Barang Masuk Hari Ini -->
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div class="flex justify-between items-center mb-3">
           <h3 class="font-bold text-sm text-gray-700">📋 Daftar Barang Masuk Hari Ini</h3>
@@ -123,12 +124,14 @@
       </div>
     </section>
 
-    <!-- TAB 2: BARANG JADI HARI INI (ANAK GUDANG) -->
+    <!-- ========================================== -->
+    <!-- TAB 2: BARANG JADI HARI INI (ANAK GUDANG)  -->
+    <!-- ========================================== -->
     <section id="section-jadi" class="space-y-4 hidden">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-emerald-800 mb-1">⚙️ Input Barang Jadi / Ballpress (Anak Gudang)</h3>
         <p class="text-xs text-gray-500 mb-3">Pilih batch barang masuk agar sistem otomatis menghitung selisih/penyusutan timbangan & mengecek barang yang kurang.</p>
-
+        
         <form id="formJadi" class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="md:col-span-2">
             <label class="block text-xs font-semibold text-gray-600 mb-1">Pilih Referensi Barang Masuk (Untuk Cek Selisih Timbangan)</label>
@@ -151,7 +154,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Plastik Jadi</label>
-            <select id="jadiJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+            <select id="jadiJenis" required class="w-full border rounded-lg p-2.5 text-sm bg-white focus:ring-2 focus:ring-emerald-500 outline-none jenis-plastik-select"></select>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div>
@@ -171,6 +174,7 @@
         </form>
       </div>
 
+      <!-- Tabel Barang Jadi Hari Ini & Detail Selisih -->
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div class="flex justify-between items-center mb-3">
           <h3 class="font-bold text-sm text-gray-700">📦 Laporan Barang Jadi & Detail Selisih Timbangan Hari Ini</h3>
@@ -183,7 +187,7 @@
                 <th class="p-2.5">Pekerja</th>
                 <th class="p-2.5">Masuk Stok</th>
                 <th class="p-2.5">Jenis (Ball)</th>
-                <th class="p-2.5">Timbangan Awal → Jadi</th>
+                <th class="p-2.5">Timbangan Awal $\rightarrow$ Jadi</th>
                 <th class="p-2.5">Detail Selisih / Status</th>
               </tr>
             </thead>
@@ -193,7 +197,9 @@
       </div>
     </section>
 
-    <!-- TAB 3: BARANG KELUAR MINGGU INI (PEMUAT) -->
+    <!-- ========================================== -->
+    <!-- TAB 3: BARANG KELUAR MINGGU INI (PEMUAT)    -->
+    <!-- ========================================== -->
     <section id="section-keluar" class="space-y-4 hidden">
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <h3 class="font-bold text-base text-orange-800 mb-3">🚛 Input Barang Keluar / Muat (Pemuat & Anak Gudang)</h3>
@@ -237,6 +243,7 @@
         </form>
       </div>
 
+      <!-- Tabel Barang Keluar Minggu Ini -->
       <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
         <div class="flex justify-between items-center mb-3">
           <h3 class="font-bold text-sm text-gray-700">📅 Rekap Barang Keluar Minggu Ini (7 Hari Terakhir)</h3>
@@ -260,13 +267,17 @@
       </div>
     </section>
 
+    <!-- Tombol Reset Data Demo (Bisa dihapus nanti) -->
+    <div class="text-center pt-4">
+      <button onclick="resetAllData()" class="text-xs text-red-500 hover:underline">Reset / Hapus Semua Data Tersimpan</button>
+    </div>
+
   </main>
 
   <script>
-    const SUPABASE_URL = "https://xvwpqqgtrsawadohrwtg.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_yTzSjJUoxTgmJf4GWyzc8w_nr7KmnXG";
-    const ROW_ID = "main_gudang";
-
+    // ==========================================
+    // KONFIGURASI DATA MASTER & BATAS STOK
+    // ==========================================
     const JENIS_PLASTIK_ALL = [
       "A1", "A2", "HD 1", "HD 2", "HD +", "Sablon 1", "Karet 1", "Karet 2",
       "PP 1", "PP 2", "PP Nylon", "PP Doop", "OPP", "PP Kotor",
@@ -275,103 +286,48 @@
 
     const ATURAN_STOK = {
       "Aditya": {
-        limit: 7000,
-        warningThreshold: 6000,
+        limit: 7000, // 7 Ton dalam Kg
+        warningThreshold: 6000, // Peringatan mulai 6 Ton
         items: ["HD +", "Kapal Api", "SPB", "Gula", "Ikan", "AS", "AS Kotor", "Lainnya"]
       },
       "Martin": {
-        limit: 2000,
+        limit: 2000, // 2 Ton dalam Kg
         warningThreshold: 1700,
         items: ["AS", "SPB", "A1", "Karet 1", "Noblen", "Sablon 1", "Lainnya"]
       },
       "Mama Rita": {
-        limit: 2000,
+        limit: 2000, // 2 Ton dalam Kg
         warningThreshold: 1700,
         items: ["A1", "A2", "HD 1", "HD 2", "AS", "SPB", "Karet 1", "Karet 2", "Sablon 1", "Noblen", "Lainnya"]
       },
       "Stok PP": {
-        limit: null,
+        limit: null, // Tidak ada batas wajib kirim (bisa diubah jika perlu)
         warningThreshold: null,
         items: ["PP 1", "PP 2", "OPP", "PP Nylon", "PP Doop", "PP Kotor", "Lainnya"]
       }
     };
 
-    let db = { masuk: [], jadi: [], keluar: [] };
-    let isSaving = false;
+    // State Penyimpanan Data (LocalStorage)
+    let db = JSON.parse(localStorage.getItem('gudangPlastikDB')) || {
+      masuk: [],
+      jadi: [],
+      keluar: []
+    };
 
-    function setSyncStatus(text, type = "info") {
-      const el = document.getElementById("syncStatus");
-      if (!el) return;
-      el.innerText = text;
-      el.className = "px-2 py-0.5 rounded " + (
-        type === "ok" ? "bg-emerald-700 text-white" :
-        type === "warn" ? "bg-amber-600 text-white" :
-        "bg-blue-800 text-blue-100"
-      );
-    }
-
-    async function loadFromSupabase() {
-      setSyncStatus("Mengambil data...", "info");
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/warehouse_state?id=eq.${ROW_ID}&select=data`, {
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const rows = await res.json();
-        if (rows.length > 0 && rows[0].data) {
-          db = {
-            masuk: rows[0].data.masuk || [],
-            jadi: rows[0].data.jadi || [],
-            keluar: rows[0].data.keluar || []
-          };
-        }
-        setSyncStatus("Tersinkronisasi", "ok");
-        renderAll();
-      } catch (err) {
-        console.error(err);
-        setSyncStatus("Gagal sinkron", "warn");
-        renderAll();
-      }
-    }
-
-    async function saveDB() {
+    function saveDB() {
+      localStorage.setItem('gudangPlastikDB', JSON.stringify(db));
       renderAll();
-      if (isSaving) return;
-      isSaving = true;
-      setSyncStatus("Menyimpan ke cloud...", "info");
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/warehouse_state?id=eq.${ROW_ID}`, {
-          method: "PATCH",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Content-Type": "application/json",
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({
-            data: db,
-            updated_at: new Date().toISOString()
-          })
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        setSyncStatus("Tersimpan di Supabase", "ok");
-      } catch (err) {
-        console.error(err);
-        setSyncStatus("Gagal simpan cloud", "warn");
-      } finally {
-        isSaving = false;
-      }
     }
 
-    function initApp() {
+    // ==========================================
+    // INISIALISASI HALAMAN
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
       const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
       document.getElementById('currentDateDisplay').innerText = new Date().toLocaleDateString('id-ID', options);
 
+      // Isi semua dropdown jenis plastik
       document.querySelectorAll('.jenis-plastik-select').forEach(select => {
-        select.innerHTML = '';
         JENIS_PLASTIK_ALL.forEach(jenis => {
           const opt = document.createElement('option');
           opt.value = jenis;
@@ -382,18 +338,7 @@
 
       filterJenisByPemilik();
       renderAll();
-      loadFromSupabase();
-
-      setInterval(() => {
-        if (!isSaving) loadFromSupabase();
-      }, 15000);
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initApp);
-    } else {
-      initApp();
-    }
+    });
 
     function switchTab(tabName) {
       ['masuk', 'jadi', 'keluar'].forEach(t => {
@@ -403,4 +348,37 @@
       });
       document.getElementById(`section-${tabName}`).classList.remove('hidden');
       document.getElementById(`tab-${tabName}`).classList.add('tab-active');
-      document.ge
+      document.getElementById(`tab-${tabName}`).classList.remove('text-gray-500');
+    }
+
+    // Filter jenis plastik di Form Barang Jadi sesuai Pemilik Stok yang dipilih
+    function filterJenisByPemilik() {
+      const pemilik = document.getElementById('jadiPemilikStok').value;
+      const selectJenis = document.getElementById('jadiJenis');
+      const allowedItems = ATURAN_STOK[pemilik].items;
+      
+      selectJenis.innerHTML = '';
+      allowedItems.forEach(jenis => {
+        const opt = document.createElement('option');
+        opt.value = jenis;
+        opt.innerText = jenis;
+        selectJenis.appendChild(opt);
+      });
+    }
+
+    // ==========================================
+    // HANDLER FORM 1: BARANG MASUK
+    // ==========================================
+    document.getElementById('formMasuk').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newEntry = {
+        id: 'MSK-' + Date.now(),
+        timestamp: new Date().toISOString(),
+        tanggalStr: new Date().toLocaleDateString('id-ID'),
+        jamStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        supir: document.getElementById('masukSupir').value,
+        checker: document.getElementById('masukChecker').value,
+        lokasi: document.getElementById('masukLokasi').value,
+        jenis: document.getElementById('masukJenis').value,
+        beratAwal: parseFloat(document.getElementById('masukBerat').value),
+        catatan: document.getElementById('masukCatatan
